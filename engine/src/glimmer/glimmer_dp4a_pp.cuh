@@ -199,7 +199,7 @@ k_dp4a_prefill_q4k_bk64_v2(
             ? static_cast<int>((16384u - RAW_STAGE_BYTES) / sizeof(int32_t))
             : 0;
     using StageT = Bk64Stage<BM, BN, PAD_WORDS>;
-    __shared__ alignas(16) StageT st[2];
+    __shared__ __align__(16) StageT st[2];
 
     int bx, by;
     swizzle_cta_2d(static_cast<int>(blockIdx.x), gx, gy, bx, by);

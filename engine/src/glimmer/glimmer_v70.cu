@@ -1,3 +1,7 @@
+#if defined(STRATA_GLIMMER_MACA)
+#include "maca/glimmer_maca_compat.h"
+#endif
+
 // engine/src/glimmer/glimmer_v70.cu - Q4_K kernels for Volta (sm_70) on 16-row weight tiles (see glimmer_v70.hpp)
 //
 // Ported from merbanan/project-maya (feat/glimmer-volta, MIT License)

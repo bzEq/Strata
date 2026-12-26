@@ -280,9 +280,9 @@ __global__ void __launch_bounds__(128, (BN == 64 ? 2 : 3)) k_ada_attn_prompt_sm8
     const int qp0 = pos0 + qr0;
     const int qp1 = pos0 + qr1;
 
-    __shared__ alignas(16) uint16_t s_q[BM][D];
-    __shared__ alignas(16) uint16_t s_k[BN][D];
-    __shared__ alignas(16) uint16_t s_v[BN][D];
+    __shared__ __align__(16) uint16_t s_q[BM][D];
+    __shared__ __align__(16) uint16_t s_k[BN][D];
+    __shared__ __align__(16) uint16_t s_v[BN][D];
 
     auto swiz = [](int r, int c8) -> int { return (c8 ^ (r & 7)) * 8; };
 

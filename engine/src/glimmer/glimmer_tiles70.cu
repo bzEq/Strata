@@ -1,3 +1,7 @@
+#if defined(STRATA_GLIMMER_MACA)
+#include "maca/glimmer_maca_compat.h"
+#endif
+
 // engine/src/glimmer/glimmer_tiles70.cu - low-bit weight kernels for Volta (sm_70), see glimmer_tiles70.hpp
 //
 // Ported from merbanan/project-maya (feat/glimmer-volta, MIT License)

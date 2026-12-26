@@ -1,3 +1,7 @@
+#if defined(STRATA_GLIMMER_MACA)
+#include "maca/glimmer_maca_compat.h"
+#endif
+
 // SPDX-License-Identifier: MIT
 // engine/src/glimmer/glimmer_vision_cuda.cu - Cleanroom zero-cuBLAS CUDA Vision encoder kernels
 // Persistent BF16 weight cache (high-VRAM) + automatic low-VRAM streaming mode +

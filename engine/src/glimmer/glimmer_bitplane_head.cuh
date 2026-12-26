@@ -948,8 +948,8 @@ __global__ void __launch_bounds__(128, (MAX_NTILES <= 4 ? 4 : 2)) k_bp_stage1_tc
     const int safe_tile = tile_ok ? tile : 0;
 
     // Bank-conflict-free split layout: thread (g, tig) reads bank (g*4 + tig) = lane (1-way!).
-    __shared__ alignas(16) uint32_t s_xq_lo[8][kMaxT][4];
-    __shared__ alignas(16) uint32_t s_xq_hi[8][kMaxT][4];
+    __shared__ __align__(16) uint32_t s_xq_lo[8][kMaxT][4];
+    __shared__ __align__(16) uint32_t s_xq_hi[8][kMaxT][4];
     __shared__ float s_dx[8][kMaxT];
     __shared__ float s_xnorm_sb[kMaxT][kRhoGroups];
 
@@ -1729,8 +1729,8 @@ __global__ void __launch_bounds__(128, 4) k_bp_draft_topk16_s1(
     const int nb32 = n_in >> 5;
 
     // Bank-conflict-free split layout: thread (g, tig) reads bank (g*4 + tig) = lane (1-way!).
-    __shared__ alignas(16) uint32_t s_xq_lo[8][kMaxT][4];
-    __shared__ alignas(16) uint32_t s_xq_hi[8][kMaxT][4];
+    __shared__ __align__(16) uint32_t s_xq_lo[8][kMaxT][4];
+    __shared__ __align__(16) uint32_t s_xq_hi[8][kMaxT][4];
     __shared__ float s_dx[8][kMaxT];
     __shared__ Cand s_cand[kWarps][kMaxT][16];
     __shared__ uint8_t s_cnt[kWarps][kMaxT];

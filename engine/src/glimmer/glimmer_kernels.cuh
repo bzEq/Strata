@@ -391,9 +391,18 @@ __device__ __forceinline__ float q81_finite_clamp(float v) {
 }
 
 __device__ __forceinline__ float q81_div_full(float a, float b) {
+    #if defined(STRATA_GLIMMER_MACA)
+
+    return a / b;
+
+    #else
+
     float r;
+float r;
     asm("div.full.f32 %0, %1, %2;" : "=f"(r) : "f"(a), "f"(b));
     return r;
+
+    #endif
 }
 
 __device__ __forceinline__ void q81_quant_warp_write(

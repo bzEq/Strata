@@ -172,8 +172,8 @@ __global__ void __launch_bounds__(kNt, 2) k_gemm_nvfp4_tc(
     float* __restrict__ y_f32,
     int N, int T, int K, int ldy, float nvfp4_scale, float beta) {
 #if GLIMMER_FP4_TC_DEV
-    __shared__ alignas(16) uint8_t s_wqs[2][kBm * kWStride]; // 2 * 6,144 = 12,288 B
-    __shared__ alignas(16) uint8_t s_aqs[2][kBn * kAStride]; // 2 * 3,072 =  6,144 B
+    __shared__ __align__(16) uint8_t s_wqs[2][kBm * kWStride]; // 2 * 6,144 = 12,288 B
+    __shared__ __align__(16) uint8_t s_aqs[2][kBn * kAStride]; // 2 * 3,072 =  6,144 B
     __shared__ uint32_t s_wsc[2][kBm];                       // 2 *   512 =  1,024 B
     __shared__ uint32_t s_asc[2][kBn];                       // 2 *   256 =    512 B
     __shared__ float s_agb[2][kBn];                          // 2 *   256 =    512 B (total 20,480 B)

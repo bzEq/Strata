@@ -50,11 +50,28 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   else()
     option(STRATA_ENABLE_HIP "Enable AMD HIP backend" OFF)
     option(STRATA_ENABLE_CUDA "Enable CUDA backend" ON)
+    option(STRATA_ENABLE_MACA "Enable MetaX MACA backend (cu-bridge cucc + mxcc)" OFF)
+    set(STRATA_MACA_ARCH "xcore1500" CACHE STRING "MACA offload architecture: xcore1000 (C5xx), xcore1500 (C600/N300), xcore1600 (C600U/UL)")
 
     if(STRATA_ENABLE_SYCL)
       set(STRATA_ENABLE_CUDA OFF CACHE BOOL "Enable CUDA backend" FORCE)
       set(STRATA_ENABLE_HIP OFF CACHE BOOL "Enable AMD HIP backend" FORCE)
+      set(STRATA_ENABLE_MACA OFF CACHE BOOL "Enable MetaX MACA backend" FORCE)
       find_package(Threads REQUIRED)
+    elseif(STRATA_ENABLE_MACA)
+      set(STRATA_ENABLE_CUDA OFF CACHE BOOL "Enable CUDA backend" FORCE)
+      set(STRATA_ENABLE_HIP OFF CACHE BOOL "Enable AMD HIP backend" FORCE)
+      if(NOT DEFINED ENV{MACA_PATH} OR "$ENV{MACA_PATH}" STREQUAL "")
+        message(FATAL_ERROR "STRATA_ENABLE_MACA needs MACA_PATH (the MXMACA SDK root, e.g. /opt/maca)")
+      endif()
+      if(DEFINED ENV{CUCC_PATH} AND NOT "$ENV{CUCC_PATH}" STREQUAL "")
+        set(_glimmer_maca_cubridge "$ENV{CUCC_PATH}")
+      else()
+        set(_glimmer_maca_cubridge "$ENV{MACA_PATH}/tools/cu-bridge")
+      endif()
+      find_program(MACA_CUCC cucc HINTS "${_glimmer_maca_cubridge}/bin" REQUIRED)
+      find_package(Threads REQUIRED)
+      message(STATUS "strata-glimmer MACA: cucc=${MACA_CUCC} arch=${STRATA_MACA_ARCH} MACA_PATH=$ENV{MACA_PATH}")
     elseif(STRATA_ENABLE_HIP)
       set(STRATA_ENABLE_CUDA OFF CACHE BOOL "Enable CUDA backend" FORCE)
       if(NOT DEFINED CMAKE_HIP_ARCHITECTURES OR CMAKE_HIP_ARCHITECTURES STREQUAL "")
@@ -99,7 +116,7 @@ else()
   if(APPLE)
     enable_language(OBJCXX)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
-  elseif((NOT STRATA_ENABLE_CUDA AND NOT STRATA_ENABLE_HIP AND NOT STRATA_ENABLE_SYCL) OR STRATA_HIP_GFX906)
+  elseif(((NOT STRATA_ENABLE_CUDA AND NOT STRATA_ENABLE_HIP AND NOT STRATA_ENABLE_SYCL AND NOT STRATA_ENABLE_MACA) OR STRATA_HIP_GFX906) AND NOT STRATA_ENABLE_MACA)
     return()
   endif()
 endif()
@@ -400,6 +417,14 @@ set(_glimmer_includes
   ${_glimmer_engine_root}/third_party/stb
   ${_glimmer_engine_root}/include
 )
+if(STRATA_ENABLE_MACA)
+  list(APPEND _glimmer_includes
+    "$ENV{MACA_PATH}/tools/cu-bridge/include"
+    "$ENV{MACA_PATH}/include"
+    "$ENV{MACA_PATH}/include/common"
+    "$ENV{MACA_PATH}/include/mcr"
+  )
+endif()
 
 if(STRATA_ENABLE_HIP)
   # Cleanroom AMD HIP backend uses native Wave32 WMMA + tiled dense GEMMs (zero hipBLAS/rocBLAS/hipBLASLt!).
@@ -414,6 +439,59 @@ if(STRATA_ENABLE_HIP)
     hip/glimmer_vision_hip.cu
   )
   set_source_files_properties(${_glimmer_gpu_srcs} PROPERTIES LANGUAGE HIP)
+elseif(STRATA_ENABLE_MACA)
+  # MetaX MACA backend: the CUDA-shaped Glimmer sources compiled by cu-bridge's cucc/mxcc without
+  # __CUDA_ARCH__ (architecture-specific PTX compiles out). MACA has no native CUDA language in CMake,
+  # so the GPU translation units are built by custom commands and linked with the host objects.
+  set(_glimmer_libs
+    mcblas
+    mcblasLt
+    runtime_cu
+    mcruntime
+    mccompiler
+    maca_mathlib_host
+    Threads::Threads
+  )
+  set(_glimmer_gpu_srcs
+    glimmer_engine.cu
+    nc_kquant_kernels.cu
+    glimmer_vision_cuda.cu
+    glimmer_v70.cu
+    glimmer_tiles70.cu
+  )
+  set(_glimmer_maca_objdir "${CMAKE_CURRENT_BINARY_DIR}/maca_objs")
+  file(MAKE_DIRECTORY "${_glimmer_maca_objdir}")
+  file(GLOB _glimmer_maca_headers
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cuh"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/maca/*.h")
+  set(_glimmer_maca_cucc_env
+    "MACA_PATH=$ENV{MACA_PATH}"
+    "CUCC_PATH=${_glimmer_maca_cubridge}"
+    "CUDA_PATH=${_glimmer_maca_cubridge}"
+    "CUCC_TARGETS=${STRATA_MACA_ARCH}"
+    "CUCC_CMAKE_ENTRY=2"
+    "PATH=${_glimmer_maca_cubridge}/tools:${_glimmer_maca_cubridge}/bin:$ENV{MACA_PATH}/bin:$ENV{MACA_PATH}/mxgpu_llvm/bin:$ENV{PATH}"
+    "LD_LIBRARY_PATH=$ENV{MACA_PATH}/lib:$ENV{MACA_PATH}/mxgpu_llvm/lib:${_glimmer_maca_cubridge}/lib:$ENV{LD_LIBRARY_PATH}"
+  )
+  set(_glimmer_gpu_objs)
+  foreach(_src IN LISTS _glimmer_gpu_srcs)
+    get_filename_component(_stem "${_src}" NAME_WE)
+    set(_obj "${_glimmer_maca_objdir}/${_stem}.o")
+    add_custom_command(
+      OUTPUT "${_obj}"
+      COMMAND "${CMAKE_COMMAND}" -E env ${_glimmer_maca_cucc_env}
+              "${MACA_CUCC}" -c -std=c++20 -O2 -DNV_ARCH_MACA=1 -DSTRATA_GLIMMER_MACA=1 -DSTRATA_VISION_CUDA=1
+              -I "${CMAKE_CURRENT_SOURCE_DIR}"
+              -I "${_glimmer_engine_root}/third_party/stb"
+              -I "${_glimmer_engine_root}/include"
+              "${CMAKE_CURRENT_SOURCE_DIR}/${_src}" -o "${_obj}"
+      DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${_src}" ${_glimmer_maca_headers}
+      COMMENT "Compiling ${_src} for MetaX MACA (${STRATA_MACA_ARCH})"
+      VERBATIM)
+    list(APPEND _glimmer_gpu_objs "${_obj}")
+  endforeach()
+  set(_glimmer_gpu_srcs "")
 else()
   set(_glimmer_libs
     CUDA::cudart
@@ -440,6 +518,7 @@ add_executable(strata-glimmer
   glimmer_main.cpp
   glimmer_vision.cpp
   ${_glimmer_gpu_srcs}
+  ${_glimmer_gpu_objs}
   ${_glimmer_cpu_ffn_srcs}
 )
 if(COMMAND strata_utf8_manifest)
@@ -452,7 +531,7 @@ endif()
 if(_glimmer_standalone)
   if(STRATA_ENABLE_HIP)
     set_target_properties(strata-glimmer PROPERTIES HIP_ARCHITECTURES "${CMAKE_HIP_ARCHITECTURES}")
-  else()
+  elseif(NOT STRATA_ENABLE_MACA)
     set_target_properties(strata-glimmer PROPERTIES CUDA_ARCHITECTURES "${CMAKE_CUDA_ARCHITECTURES}")
   endif()
 endif()
@@ -473,6 +552,16 @@ if(STRATA_ENABLE_HIP)
   if(WIN32)
     list(APPEND _glimmer_libs dxgi)
   endif()
+elseif(STRATA_ENABLE_MACA)
+  target_compile_definitions(strata-glimmer PRIVATE
+    STRATA_GLIMMER_MACA=1
+    STRATA_VISION_CUDA=1
+  )
+  target_compile_options(strata-glimmer PRIVATE
+    $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CXX_COMPILER_ID:MSVC>>>:-ffp-contract=off>
+  )
+  target_link_directories(strata-glimmer PRIVATE "$ENV{MACA_PATH}/lib")
+  target_link_options(strata-glimmer PRIVATE -no-pie)
 else()
   target_compile_definitions(strata-glimmer PRIVATE STRATA_VISION_CUDA=1)
   target_compile_options(strata-glimmer PRIVATE
@@ -489,7 +578,7 @@ target_link_libraries(strata-glimmer PRIVATE ${_glimmer_libs})
 if(WIN32)
   if(MSVC)
     target_link_options(strata-glimmer PRIVATE /STACK:33554432)
-    if(NOT STRATA_ENABLE_HIP)
+    if(NOT STRATA_ENABLE_HIP AND NOT STRATA_ENABLE_MACA)
       set_target_properties(strata-glimmer PROPERTIES CUDA_RUNTIME_LIBRARY Shared)
     endif()
   elseif(STRATA_ENABLE_HIP)

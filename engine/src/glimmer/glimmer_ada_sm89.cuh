@@ -507,7 +507,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq2s(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -670,8 +670,8 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq2xs(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
-    __shared__ alignas(16) uint8_t s_ksigns[128];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t s_ksigns[128];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -834,9 +834,9 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq2xxs(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
-    __shared__ alignas(16) uint32_t s_grid[2][256];
-    __shared__ alignas(16) uint8_t s_ksigns[128];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint32_t s_grid[2][256];
+    __shared__ __align__(16) uint8_t s_ksigns[128];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -991,7 +991,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq1s(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -1149,7 +1149,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq1m(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -1363,9 +1363,9 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq3(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
-    __shared__ alignas(16) uint32_t s_grid[GRID_U32];
-    __shared__ alignas(16) uint8_t s_ksigns[128];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint32_t s_grid[GRID_U32];
+    __shared__ __align__(16) uint8_t s_ksigns[128];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -1539,7 +1539,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q3k(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -1714,7 +1714,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q2k(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -1890,7 +1890,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q2_0(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2027,7 +2027,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q6k(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2195,7 +2195,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q8_0_splitk_s1(
         return;
     }
 
-    __shared__ alignas(16) uint8_t sw[3][16][272];
+    __shared__ __align__(16) uint8_t sw[3][16][272];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2286,7 +2286,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q4k(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][144];
+    __shared__ __align__(16) uint8_t sw[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2425,7 +2425,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q4k_splitk_s1(
         return;
     }
 
-    __shared__ alignas(16) uint8_t sw[3][BM][144];
+    __shared__ __align__(16) uint8_t sw[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2558,7 +2558,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq4xs(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][STRIDE];
+    __shared__ __align__(16) uint8_t sw[3][BM][STRIDE];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2701,7 +2701,7 @@ __global__ void __launch_bounds__(256) k_ada_nvfp4_w4_tc_gemm(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][BM][144];
+    __shared__ __align__(16) uint8_t sw[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -2824,9 +2824,18 @@ __global__ void __launch_bounds__(256) k_ada_nvfp4_w4_tc_gemm(
 // 14. Ada sm_89 Q4_K (12, 144B) Zero-Copy Fused FFN Gate+Up -> SwiGLU -> Q8_1
 // ============================================================================
 __device__ __forceinline__ float ada_div_full(float a, float b) {
+    #if defined(STRATA_GLIMMER_MACA)
+
+    return a / b;
+
+    #else
+
     float r;
+float r;
     asm("div.full.f32 %0, %1, %2;" : "=f"(r) : "f"(a), "f"(b));
     return r;
+
+    #endif
 }
 
 template <int NTILES>
@@ -2850,8 +2859,8 @@ __global__ void __launch_bounds__(256) k_ada_tc_q4k_ffn_gu_swiglu_q8_1(
     const size_t rbytes = static_cast<size_t>(chunks) * 144u;
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
 
-    __shared__ alignas(16) uint8_t sw_g[3][BM][144];
-    __shared__ alignas(16) uint8_t sw_u[3][BM][144];
+    __shared__ __align__(16) uint8_t sw_g[3][BM][144];
+    __shared__ __align__(16) uint8_t sw_u[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -3167,7 +3176,7 @@ __global__ void __launch_bounds__(256) k_ada_tc_q4k_multi_3stage(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[3][16][144];
+    __shared__ __align__(16) uint8_t sw[3][16][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -3304,9 +3313,9 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq3_k512(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[2][BM][STRIDE];
-    __shared__ alignas(16) uint32_t s_grid[GRID_U32];
-    __shared__ alignas(16) uint8_t s_ksigns[128];
+    __shared__ __align__(16) uint8_t sw[2][BM][STRIDE];
+    __shared__ __align__(16) uint32_t s_grid[GRID_U32];
+    __shared__ __align__(16) uint8_t s_ksigns[128];
     __shared__ uint8_t s_row_off[BM];
     __shared__ union {
         struct {
@@ -3453,9 +3462,9 @@ __global__ void __launch_bounds__(256) k_ada_tc_iq2xxs_k512(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     float* const y_tile = y + static_cast<size_t>(t_base) * n_out;
 
-    __shared__ alignas(16) uint8_t sw[2][BM][STRIDE];
-    __shared__ alignas(16) uint32_t s_grid[2][256];
-    __shared__ alignas(16) uint8_t s_ksigns[128];
+    __shared__ __align__(16) uint8_t sw[2][BM][STRIDE];
+    __shared__ __align__(16) uint32_t s_grid[2][256];
+    __shared__ __align__(16) uint8_t s_ksigns[128];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[BN][528];

@@ -439,9 +439,9 @@ __global__ void __launch_bounds__(NWARPS * 32) k_q4k_tiled_tc(
         return;
     }
 
-    __shared__ alignas(16) int8_t sxq[BN][272];
-    __shared__ alignas(16) __half sdx[8][BN];
-    __shared__ alignas(16) float  sxs[8][BN];
+    __shared__ __align__(16) int8_t sxq[BN][272];
+    __shared__ __align__(16) __half sdx[8][BN];
+    __shared__ __align__(16) float  sxs[8][BN];
 
     float acc[NTILES][4] = {};
     const Q4KTiledChunk* w_tile = weights + static_cast<size_t>(tile_ok ? tile : 0) * chunks;
@@ -707,8 +707,8 @@ __global__ void __launch_bounds__(NWARPS * 32) k_q6k_tiled_tc(
         return;
     }
 
-    __shared__ alignas(16) int8_t sxq[BN][272];
-    __shared__ alignas(16) __half sdx[8][BN];
+    __shared__ __align__(16) int8_t sxq[BN][272];
+    __shared__ __align__(16) __half sdx[8][BN];
 
     float acc[NTILES][4] = {};
     const Q6KTiledChunk* w_tile = weights + static_cast<size_t>(tile_ok ? tile : 0) * chunks;
@@ -1091,7 +1091,7 @@ __global__ void __launch_bounds__(128) k_dequant_q4k_tiled(
     const int lane = static_cast<int>(threadIdx.x) & 31;
     const int g = lane >> 2, tig = lane & 3;
 
-    __shared__ alignas(16) DstT s_out[4][16][64];
+    __shared__ __align__(16) DstT s_out[4][16][64];
 
     const Q4KTiledChunk& wc = src[static_cast<size_t>(abs_tile) * chunks + chunk];
     const uint4 m0v = __ldg(&wc.meta[g]);
@@ -1211,7 +1211,7 @@ __global__ void __launch_bounds__(256) k_dequant_q4k_tiled_i8_rowscale(
     amax1 = fmaxf(amax1, __shfl_xor_sync(0xffffffffu, amax1, 1));
     __shared__ float sm[8][16];
     __shared__ float s_inv[16];
-    __shared__ alignas(16) int8_t s_i8[8][16][64];
+    __shared__ __align__(16) int8_t s_i8[8][16][64];
     if (tig == 0) { sm[warp][g] = amax0; sm[warp][g + 8] = amax1; }
     __syncthreads();
     if (tid < 16) {
@@ -1297,7 +1297,7 @@ __global__ void __launch_bounds__(128) k_dequant_q6k_tiled(
     const int lane = static_cast<int>(threadIdx.x) & 31;
     const int g = lane >> 2, tig = lane & 3;
 
-    __shared__ alignas(16) DstT s_out[4][16][64];
+    __shared__ __align__(16) DstT s_out[4][16][64];
 
     const Q6KTiledChunk& wc = src[static_cast<size_t>(abs_tile) * chunks + chunk];
     const float d0 = __half2float(__ushort_as_half(__ldg(&wc.d_f16[g])));
@@ -1894,9 +1894,9 @@ __global__ void __launch_bounds__(NWARPS * 32) k_gen_tiled_tc(
         return;
     }
 
-    __shared__ alignas(16) int8_t  sxq[BN][272];
-    __shared__ alignas(16) __half  sdx[8][BN];
-    __shared__ alignas(16) int16_t sxs16[(KIND == kQ2K) ? 16 : 1][BN];
+    __shared__ __align__(16) int8_t  sxq[BN][272];
+    __shared__ __align__(16) __half  sdx[8][BN];
+    __shared__ __align__(16) int16_t sxs16[(KIND == kQ2K) ? 16 : 1][BN];
 
     float acc[NTILES][4] = {};
     const ChunkT* w_tile = weights + static_cast<size_t>(tile_ok ? tile : 0) * chunks;
@@ -2309,7 +2309,7 @@ __global__ void __launch_bounds__(128) k_dequant_gen_tiled(
     const int u4_col = lane & 7;
     const int r_lane = lane >> 3;
 
-    __shared__ alignas(16) DstT s_out[4][16][64];
+    __shared__ __align__(16) DstT s_out[4][16][64];
     const ChunkT& wc = src[static_cast<size_t>(abs_tile) * chunks + chunk];
 
     auto write_i8x4 = [&](int r, int col, uint32_t packed_i8, float scale, float bias) {
@@ -2583,9 +2583,9 @@ __global__ void __launch_bounds__(128) k_r4_tiled_ffn_gu_hetero_q8_1(
     const int nb32_out = n_out >> 5;
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
 
-    __shared__ alignas(16) int8_t sxq[BN][272];
-    __shared__ alignas(16) __half sdx[8][BN];
-    __shared__ alignas(16) float  s_out[BN][32];
+    __shared__ __align__(16) int8_t sxq[BN][272];
+    __shared__ __align__(16) __half sdx[8][BN];
+    __shared__ __align__(16) float  s_out[BN][32];
 
     float acc[NTILES][4] = {};
     const R4TiledChunk* w_tile = (is_up ? wu : wg) + static_cast<size_t>(tile) * chunks;

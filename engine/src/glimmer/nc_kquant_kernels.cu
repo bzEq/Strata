@@ -1,3 +1,7 @@
+#if defined(STRATA_GLIMMER_MACA)
+#include "maca/glimmer_maca_compat.h"
+#endif
+
 // engine/src/glimmer/nc_kquant_kernels.cu - Clean-room roofline CUDA DP4A K-quant/I-quant/NVFP4/Q2_0
 // direct Q8_1 GEMV, fused heterogeneous SwiGLU FFN, tiled prefill dequant (BF16/FP16/FP8), and MoE kernels
 // across sm_70..sm_121 with 0 register spills.

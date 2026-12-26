@@ -422,7 +422,7 @@ __global__ void __launch_bounds__(256) k_r4_32_tc_3stage(
         return;
     }
 
-    __shared__ alignas(16) uint8_t sw[3][BM][144];
+    __shared__ __align__(16) uint8_t sw[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -560,7 +560,7 @@ __global__ void __launch_bounds__(256) k_r4_16_tc_3stage(
         return;
     }
 
-    __shared__ alignas(16) uint8_t sw[3][BM][144];
+    __shared__ __align__(16) uint8_t sw[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];
@@ -692,8 +692,8 @@ __global__ void __launch_bounds__(256) k_r4_ffn_gu_swiglu_q8_1(
     const Q81Block* const xq_tile = xq + static_cast<size_t>(t_base) * nb32;
     Q81Block* const y_q8_tile = y_q8 + static_cast<size_t>(t_base) * static_cast<size_t>(n_out >> 5);
 
-    __shared__ alignas(16) uint8_t sw_g[3][BM][144];
-    __shared__ alignas(16) uint8_t sw_u[3][BM][144];
+    __shared__ __align__(16) uint8_t sw_g[3][BM][144];
+    __shared__ __align__(16) uint8_t sw_u[3][BM][144];
     __shared__ union {
         struct {
             alignas(16) int8_t xq[3][BN][272];

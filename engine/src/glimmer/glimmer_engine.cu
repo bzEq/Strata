@@ -1,3 +1,7 @@
+#if defined(STRATA_GLIMMER_MACA)
+#include "maca/glimmer_maca_compat.h"
+#endif
+
 // engine/src/glimmer/glimmer_engine.cu - Cleanroom Muse-Glimmer 1.5 GGUF + DFlash-2 + C1-C64 + Hybrid CPU/GPU CUDA engine
 
 #ifdef _WIN32
@@ -94,6 +98,13 @@ struct VmmApi {
 
     template <class F>
     static bool resolve(const char* name, F& f) {
+#if defined(STRATA_GLIMMER_MACA)
+        // cu-bridge's cudaGetDriverEntryPoint wrapper takes no query-result argument; keep VMM off on MACA
+        // and let Glimmer use its plain cudaMalloc / cudaMemcpy buffers.
+        (void) name;
+        (void) f;
+        return false;
+#else
         cudaDriverEntryPointQueryResult q{};
         void* p = nullptr;
 #if defined(CUDART_VERSION) && (CUDART_VERSION >= 12050)
@@ -107,6 +118,7 @@ struct VmmApi {
         }
         f = reinterpret_cast<F>(p);
         return true;
+#endif
     }
 
     static const VmmApi& get() {
